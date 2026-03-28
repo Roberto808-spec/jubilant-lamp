@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Fantasy 5 • Premium Pro</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  margin:0; padding:0;
+  background:#0d0d0d;
+  color:#fff;
+  overflow:auto;
+}
+
+/* CONTAINER GENERAL */
+.container {
+  max-width: 900px;
+  margin: auto;
+  padding: 20px;
+}
+
+/* TABLAS ADMIN */
+table { width:100%; border-collapse: collapse; margin-top:10px;}
+th,td { padding:10px; text-align:left; border-bottom:1px solid #444;}
+th { background:#222; }
+td button { margin-left:5px; padding:4px 8px; background:#00eaff; color:#000; border:none; border-radius:4px; cursor:pointer;}
+td button:hover { transform: scale(1.05);}
+
+/* INPUT/BOTONES/AREA DE TEXTO */
+input,button,textarea{ width:100%; padding:10px; margin:6px 0; border-radius:6px; border:none; font-size:16px; }
+textarea{height:60px;}
+button{ background:#00eaff; color:#000; font-weight:bold; cursor:pointer; transition:0.2s; }
+button:hover{ transform: scale(1.05);}
+
+/* SECCIONES */
+.hidden{ display:none; }
+.box{ background: rgba(26,26,26,0.9); padding:20px; border-radius:12px; margin-top:20px; }
+
+/* TAGS ANIMADOS */
+.tag{ display:inline-block; margin:5px; padding:6px 10px; border-radius:6px; opacity:0; transform:scale(0.5); animation:pop 0.5s forwards; }
+.hot{background:#ff4d4d;}
+.cold{background:#00eaff;color:#000;}
+.custom{background:#ffcc00;color:#000;}
+@keyframes pop{ to{opacity:1; transform:scale(1);} }
+
+/* CLIENTE */
+#outhot,#outcold,#outcustom{ margin-top:5px; }
+p.info{ font-size:14px;color:#aaa;margin-top:10px; }
+
+/* CONFETTI */
+.confetti{ position:absolute; width:10px; height:10px; border-radius:50%; pointer-events:none; animation:fall 2s linear forwards; }
+@keyframes fall{ to{ transform:translateY(600px) rotate(360deg); opacity:0;} }
+
+.disclaimer{ font-size:12px; color:#bfbfbf; margin-top:16px; background:rgba(255,255,255,0.02); padding:10px; border-radius:8px; }
+
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>FANTASY 5</h1>
+
+  <!-- LOGIN -->
+  <div id="login" class="box">
+    <h2>🚀 ACCEDE A FANTASY 5 PREMIUM PRO</h2>
+    <p style="font-size:14px; color:#00eaff; text-align:center; margin-bottom:20px;"><b>¡Descubre los números ganadores antes que nadie!</b> Miles de usuarios ya ganaron con nuestras predicciones ultra-precisas. ¿Serás el próximo?</p>
+    
+    <label for="email">📧 Tu Email (Obligatorio para acceso)</label>
+    <input id="email" type="email" placeholder="ejemplo@correo.com">
+    
+    <label for="codigo">🔑 Código de Acceso Premium</label>
+    <input id="codigo" type="password" placeholder="Ingresa tu código exclusivo">
+    <button onclick="toggleShow()" type="button" style="width:auto;padding:8px 12px;margin:6px 0;">👁️ Mostrar</button>
+    
+    <button onclick="login()">🚀 ENTRAR AHORA Y VER NÚMEROS GANADORES</button>
+    
+    <p style="margin-top:15px; font-size:14px; background:rgba(0,234,255,0.1); padding:15px; border-radius:6px; border-left:4px solid #00eaff;">
+      💳 <b>¿AÚN NO TIENES CÓDIGO?</b> ¡No pierdas esta oportunidad! Paga desde <b>$1.00 en adelante</b> (a tu consideración) vía Zelle a <b>bobvanthony@gmail.com</b> incluyendo tu email y recibe tu código VIP automáticamente en minutos. ¡Miles ya lo hicieron y están ganando!
+    </p>
+    
+    <hr style="border:none; border-top:1px solid #444; margin:20px 0;">
+    
+    <!-- NUEVA SECCIÓN: Recuperar Código -->
+    <h3 style="color:#ffcc00; margin-bottom:10px;">✨ ¿YA PAGASTE? ¡OBTÉN TU CÓDIGO VIP AHORA!</h3>
+    <p style="font-size:12px; color:#aaa; margin-bottom:15px;">Ingresa tu email y verifica si tu acceso premium está listo. ¡No esperes más para ver los números que te harán rico!</p>
+    
+    <label for="emailConsulta">Consultar por Email</label>
+    <input id="emailConsulta" type="email" placeholder="ejemplo@correo.com">
+    <button onclick="consultarCodigoEmail()" style="background:#ffcc00; color:#000;">🔍 VERIFICAR MI CÓDIGO PREMIUM</button>
+    
+    <!-- Resultado de consulta -->
+    <div id="resultadoConsulta" class="hidden" style="margin-top:15px; padding:15px; border-radius:6px; background:rgba(51,255,0,0.1); border:1px solid #33ff00;">
+      <p id="textoResultado" style="color:#33ff00; font-weight:bold;"></p>
+      <input id="inputCodigoEncontrado" type="text" readonly style="background:#333; margin-top:10px; text-align:center; font-weight:bold; font-size:16px; color:#00eaff;">
+      <button onclick="copiarCodigoEncontrado()" style="background:#00eaff; margin-top:8px;">📋 COPIAR CÓDIGO Y ACCEDER</button>
+    </div>
+    
+    <p style="margin-top:15px; font-size:12px; color:#ffcc00; text-align:center;"><b>⚡ Oferta Limitada:</b> Acceso premium por tiempo limitado. ¡Actúa ahora antes de que sea tarde!</p>
+  </div>
+
+  <div class="disclaimer box" role="note" aria-label="Aviso legal">
+    <strong>Aviso legal (Florida):</strong>
+    <p>Este sitio ofrece contenidos con fines de entretenimiento únicamente y no es una lotería ni un servicio oficial de apuestas. El uso de este servicio puede estar sujeto a leyes estatales y locales; en el estado de Florida asegúrese de cumplir la normativa aplicable y de ser mayor de edad según la ley local. No garantizamos resultados ni premios. No promueva actividades ilegales ni utilice este servicio para eludir regulaciones.
+    Para asesoría legal específica sobre cumplimiento en Florida, consulte a un abogado calificado. Al utilizar este sitio usted acepta estos términos.</p>
+  </div>
+
+  <div id="message" aria-live="polite" style="margin-top:10px;color:#ffcc00"></div>
+
+  <!-- CLIENTE -->
+  <div id="cliente" class="box hidden">
+    <h2>🔥 NÚMEROS DE HOY</h2>
+    <h3>Calientes</h3><div id="outhot"></div>
+    <h3>Fríos</h3><div id="outcold"></div>
+    <h3>Sugerencias</h3><div id="outcustom"></div>
+
+    <!-- Botón volver -->
+    <button onclick="logout()">🔄 Volver al inicio</button>
+    <p class="info">Para ingresar otro código o volver a la pantalla principal, presiona “Volver al inicio” o refresca la página.</p>
+  </div>
+
+  <!-- ADMIN DESKTOP -->
+  <div id="admin" class="box hidden">
+    <h2>Panel de Administrador Pro</h2>
+
+    <h3>Editar Números</h3>
+    <label for="hot">🔥 Calientes</label>
+    <textarea id="hot" placeholder="05,12,23"></textarea>
+    <label for="cold">❄️ Fríos</label>
+    <textarea id="cold" placeholder="01,09,18"></textarea>
+    <label for="custom">⭐ Especiales</label>
+    <textarea id="custom" placeholder="07,14"></textarea>
+    <button onclick="guardarNumeros()">GUARDAR NÚMEROS</button>
+
+    <h3>Lista de Códigos de Clientes</h3>
+    <table id="tablaCodigos" aria-label="Lista de códigos de clientes">
+      <thead><tr><th>Código</th><th>Cliente (Email)</th><th>Activo</th><th>Acción</th></tr></thead>
+      <tbody></tbody>
+    </table>
+
+    <label for="nuevoCodigo">Nuevo código</label>
+    <input id="nuevoCodigo" placeholder="ABC123">
+    <button onclick="agregarCodigo()">+ AGREGAR CÓDIGO</button>
+    <button onclick="exportCodigosCSV()">EXPORTAR CÓDIGOS (CSV)</button>
+    <button onclick="copyCodigosClipboard()">COPIAR CÓDIGOS</button>
+
+    <h3 style="margin-top:30px;">👥 Usuarios que han Accedido</h3>
+    <p style="font-size:12px; color:#aaa;">List de emails recopilados de usuarios que ingresaron al sistema</p>
+    <table id="tablaEmails" aria-label="Lista de emails de usuarios accedidos">
+      <thead><tr><th>Email</th><th>Código Usado</th><th>Registrado</th><th>Último Acceso</th><th>Acción</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <button onclick="exportEmailsCSV()" style="margin-top:10px;">EXPORTAR EMAILS (CSV)</button>
+    <button onclick="copyEmailsClipboard()" style="margin-top:0;">COPIAR EMAILS</button>
+    <button onclick="limpiarEmails()" style="margin-top:0; background:#ff4d4d;">LIMPIAR TODO</button>
+
+    <h3 style="margin-top:30px;">🔔 Notificaciones Pendientes (Clientes que Consultaron Código)</h3>
+    <p style="font-size:12px; color:#aaa;">Clientes que consultaron su código pero aún no lo usaron para acceder</p>
+    <table id="tablaConsultas" aria-label="Lista de consultas de código">
+      <thead><tr><th>Email</th><th>Código</th><th>Consultado</th><th>Estado</th><th>Acción</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div style="margin-top:10px; padding:10px; background:rgba(255,204,0,0.1); border-radius:6px; border:1px solid #ffcc00;">
+      <p style="font-size:12px; color:#ffcc00; margin:0;"><b>💡 Tip:</b> Copia el email y envía un mensaje vía email confirmando que su código está listo. Usa: <b>Mi código es: [CÓDIGO]</b></p>
+    </div>
+
+    <button onclick="logout()" style="margin-top:20px;">SALIR</button>
+  </div>
+</div>
+
+<script>
+// DATOS INICIALES
+let data = JSON.parse(localStorage.getItem("data")||'{"hot":"05,12,23","cold":"01,09,18","custom":"07,14"}');
+let codigos = JSON.parse(localStorage.getItem("codigos")||'[{"code":"ABC123","activo":true}]');
+let usuarios_emails = JSON.parse(localStorage.getItem("usuarios_emails")||'[]');
+let consultas_codigo = JSON.parse(localStorage.getItem("consultas_codigo")||'[]');
+const ADMIN_CODE="admin999";
+
+// ⚠️ CONFIGURACIÓN API GOOGLE SHEETS
+// Reemplaza con tu API_ENDPOINT después de publicar el Apps Script
+const API_ENDPOINT = "REEMPLAZA_CON_TU_API_ENDPOINT";
+const USE_API = API_ENDPOINT !== "REEMPLAZA_CON_TU_API_ENDPOINT";
+
+// LOGIN
+function login(){
+  const eEl = document.getElementById("email");
+  const cEl = document.getElementById("codigo");
+  const email = eEl.value.trim();
+  const c = cEl.value.trim();
+  
+  // Validar código siempre primero
+  const codePattern = /^[A-Za-z0-9\-]{3,20}$/;
+  if(!codePattern.test(c)) return showMessage('Código inválido. Uso: 3-20 caracteres alfanuméricos.');
+  
+  if(c === ADMIN_CODE){
+    show("admin");
+    cargarAdmin();
+    showMessage('Entrando como admin');
+    return;
+  }
+
+  // Validar email regular (solo usuarios)
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if(!email) return showMessage('Por favor ingresa tu email.');
+  if(!emailPattern.test(email)) return showMessage('Email inválido. Usa formato: ejemplo@correo.com');
+  
+  const cliente = codigos.find(x=>x.code===c && x.activo);
+  if(cliente){ 
+    const cliente = codigos.find(x=>x.code===c && x.activo);
+    if(cliente){ 
+      // ✅ Guardar email del usuario que accedió
+      guardarEmailUsuario(email, c);
+      showCliente(); 
+      renderTags(); 
+      spawnConfetti(); 
+      showMessage('Bienvenido'); 
+    }
+    else showMessage('Código inválido o no activado. Paga vía Zelle y pide tu código.');
+  }
+}
+
+// SHOW
+function show(id){
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("cliente").classList.add("hidden");
+  document.getElementById("admin").classList.add("hidden");
+  document.getElementById(id).classList.remove("hidden");
+}
+
+// ✅ NUEVA FUNCIÓN: Guardar email de usuario
+function guardarEmailUsuario(email, codigo){
+  const emailDelimitado = email.toLowerCase();
+  const timestamp = new Date().toLocaleString();
+  
+  // Verificar si el email ya existe
+  const yaExiste = usuarios_emails.find(u => u.email === emailDelimitado);
+  
+  if(yaExiste){
+    // Actualizar último acceso
+    yaExiste.ultimoAcceso = timestamp;
+    yaExiste.codigo = codigo;
+  } else {
+    // Nuevo usuario
+    usuarios_emails.push({
+      email: emailDelimitado,
+      codigo: codigo,
+      registrado: timestamp,
+      ultimoAcceso: timestamp
+    });
+  }
+  
+  // Guardar en localStorage
+  localStorage.setItem("usuarios_emails", JSON.stringify(usuarios_emails));
+  console.log(`[✓] Email guardado: ${email}`);
+}
+
+// CLIENTE
+function showCliente(){ show("cliente"); }
+function renderTags(){
+  render("outhot",data.hot,"hot");
+  render("outcold",data.cold,"cold");
+  render("outcustom",data.custom,"custom");
+}
+function render(id,text,css){
+  const el=document.getElementById(id);
+  el.innerHTML="";
+  text.split(",").forEach((n,i)=>{
+    if(n.trim()){
+      const s=document.createElement("span");
+      s.className="tag "+css;
+      s.innerText=n.trim();
+      s.style.animationDelay=(i*0.2)+"s";
+      el.appendChild(s);
+    }
+  });
+}
+
+// CONFETTI
+function spawnConfetti(){
+  if(window.innerWidth < 600 || 'ontouchstart' in window) return; 
+  for(let i=0;i<20;i++){
+    const conf=document.createElement("div");
+    conf.className="confetti";
+    conf.style.left=Math.random()*window.innerWidth+"px";
+    conf.style.backgroundColor=["#ff4d4d","#00eaff","#ffcc00"][Math.floor(Math.random()*3)];
+    conf.style.animationDuration=(1+Math.random()*1)+"s";
+    document.body.appendChild(conf);
+    setTimeout(()=>conf.remove(),2000);
+  }
+}
+
+function showMessage(msg,timeout=3000){
+  const el = document.getElementById('message');
+  el.textContent = msg;
+  if(timeout>0) setTimeout(()=>{ if(el.textContent===msg) el.textContent=''; }, timeout);
+}
+
+function toggleShow(){
+  const el = document.getElementById('codigo');
+  el.type = el.type === 'password' ? 'text' : 'password';
+}
+
+// ADMIN
+function cargarAdmin(){
+  document.getElementById("hot").value=data.hot;
+  document.getElementById("cold").value=data.cold;
+  document.getElementById("custom").value=data.custom;
+  
+  // Cargar códigos: primero intenta API, si falla usa localStorage
+  if(USE_API){
+    fetch(API_ENDPOINT)
+      .then(r => r.json())
+      .then(d => {
+        codigos = d;
+        renderTabla();
+        renderTablaEmails();
+        renderTablaConsultas();
+        showMessage('Datos sincronizados desde Google Sheets');
+      })
+      .catch(err => {
+        console.error('[⚠️] Error fetcheando API, usando localStorage:', err);
+        codigos = JSON.parse(localStorage.getItem("codigos")||'[]');
+        renderTabla();
+        renderTablaEmails();
+        renderTablaConsultas();
+        showMessage('⚠️ Usando datos locales (API no disponible)');
+      });
+  } else {
+    codigos = JSON.parse(localStorage.getItem("codigos")||'[]');
+    renderTabla();
+    renderTablaEmails();
+    renderTablaConsultas();
+  }
+}
+
+function guardarNumeros(){
+  data = {
+    hot: document.getElementById("hot").value,
+    cold: document.getElementById("cold").value,
+    custom: document.getElementById("custom").value
+  };
+  localStorage.setItem("data",JSON.stringify(data));
+  showMessage('Números guardados!');
+}
+
+function renderTabla(){
+  const tbody = document.querySelector("#tablaCodigos tbody");
+  tbody.innerHTML = "";
+  codigos.forEach((c,i)=>{
+    const tr = document.createElement("tr");
+    
+    const tdCode = document.createElement('td');
+    tdCode.textContent = c.code;
+    
+    const tdCliente = document.createElement('td');
+    tdCliente.textContent = `${c.email || 'N/A'} (${c.name || 'Cliente'})`;
+    tdCliente.style.fontSize = '12px';
+    tdCliente.style.color = '#aaa';
+    
+    const tdActivo = document.createElement('td');
+    tdActivo.textContent = c.activo ? 'Sí' : 'No';
+    
+    const tdAction = document.createElement('td');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = c.activo ? 'Desactivar' : 'Activar';
+    btn.addEventListener('click', function(){ toggleCodigo(c.code); });
+    tdAction.appendChild(btn);
+    
+    tr.appendChild(tdCode);
+    tr.appendChild(tdCliente);
+    tr.appendChild(tdActivo);
+    tr.appendChild(tdAction);
+    tbody.appendChild(tr);
+  });
+}
+
+function toggleCodigo(codigo){
+  const cIndex = codigos.findIndex(x => x.code === codigo);
+  if(cIndex === -1) return showMessage('Código no encontrado');
+  
+  const c = codigos[cIndex];
+  const accion = c.activo ? 'desactivar' : 'activar';
+  if(!confirm(`¿Seguro que deseas ${accion} el código ${c.code}?`)) return;
+  
+  if(USE_API){
+    // Enviar a API
+    fetch(API_ENDPOINT, {
+      method: 'POST',
+      payload: JSON.stringify({ action: 'toggle', code: codigo })
+    })
+      .then(r => r.json())
+      .then(d => {
+        if(d.success){
+          codigos[cIndex].activo = !codigos[cIndex].activo;
+          renderTabla();
+          showMessage(`✓ ${d.mensaje}`);
+        } else showMessage(`❌ ${d.error}`);
+      })
+      .catch(err => {
+        console.error('[⚠️] Error en toggleCodigo:', err);
+        showMessage('⚠️ Error al actualizar. Usando localStorage.');
+        codigos[cIndex].activo = !codigos[cIndex].activo;
+        localStorage.setItem("codigos", JSON.stringify(codigos));
+        renderTabla();
+      });
+  } else {
+    // Usar localStorage
+    codigos[cIndex].activo = !codigos[cIndex].activo;
+    localStorage.setItem("codigos", JSON.stringify(codigos));
+    renderTabla();
+    showMessage(`Código ${codigo} ${codigos[cIndex].activo ? 'activado' : 'desactivado'}`);
+  }
+}
+
+function agregarCodigo(){
+  const val = document.getElementById("nuevoCodigo").value.trim();
+  const codePattern = /^[A-Za-z0-9\-]{3,20}$/;
+  if(!codePattern.test(val)) return showMessage('Código inválido. 3-20 caracteres alfanuméricos.');
+  if(!val || codigos.find(x=>x.code===val)) return showMessage('Código vacío o ya existe');
+  
+  if(USE_API){
+    // Enviar a API
+    fetch(API_ENDPOINT, {
+      method: 'POST',
+      payload: JSON.stringify({ action: 'add', code: val, email: 'Manual', name: 'Admin' })
+    })
+      .then(r => r.json())
+      .then(d => {
+        if(d.success){
+          codigos.push({code:val, email:'Manual', name:'Admin', activo:false});
+          document.getElementById("nuevoCodigo").value="";
+          renderTabla();
+          showMessage(`✓ ${d.mensaje}`);
+        } else showMessage(`❌ ${d.error}`);
+      })
+      .catch(err => {
+        console.error('[⚠️] Error en agregarCodigo:', err);
+        showMessage('⚠️ Error al agregar. Usando localStorage.');
+        codigos.push({code:val, email:'Manual', name:'Admin', activo:false});
+        localStorage.setItem("codigos",JSON.stringify(codigos));
+        document.getElementById("nuevoCodigo").value="";
+        renderTabla();
+      });
+  } else {
+    // Usar localStorage
+    codigos.push({code:val, email:'Manual', name:'Admin', activo:false});
+    localStorage.setItem("codigos",JSON.stringify(codigos));
+    document.getElementById("nuevoCodigo").value="";
+    renderTabla();
+    showMessage('Código agregado (inactivo).');
+  }
+}
+
+function exportCodigosCSV(){
+  if(!codigos || !codigos.length) return showMessage('No hay códigos para exportar.');
+  const rows = [['code','activo'], ...codigos.map(c=>[c.code, c.activo ? 'Sí' : 'No'])];
+  const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(',')).join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'codigos.csv';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  showMessage('Exportado codigos.csv');
+}
+
+function copyCodigosClipboard(){
+  const activos = (codigos||[]).filter(c=>c.activo);
+  if(!activos.length) return showMessage('No hay códigos activos para copiar.');
+  const text = activos.map(c=>c.code).join('\n');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(()=> showMessage('Códigos activos copiados al portapapeles'))
+      .catch(()=> fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+
+  function fallbackCopy(t){
+    const ta = document.createElement('textarea');
+    ta.value = t;
+    ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand('copy'); showMessage('Códigos activos copiados al portapapeles'); }
+    catch(e){ showMessage('No se pudo copiar automáticamente.'); }
+    ta.remove();
+  }
+}
+
+// ✅ NUEVA FUNCIÓN: Renderizar tabla de emails
+function renderTablaEmails(){
+  const tbody = document.querySelector("#tablaEmails tbody");
+  tbody.innerHTML = "";
+  
+  if(!usuarios_emails || usuarios_emails.length === 0){
+    const tr = document.createElement("tr");
+    const td = document.createElement('td');
+    td.colSpan = 5;
+    td.textContent = "No hay emails registrados aún";
+    td.style.textAlign = "center";
+    td.style.color = "#aaa";
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+    return;
+  }
+  
+  usuarios_emails.forEach(u => {
+    const tr = document.createElement("tr");
+    
+    const tdEmail = document.createElement('td');
+    tdEmail.textContent = u.email;
+    tdEmail.style.fontWeight = "bold";
+    
+    const tdCodigo = document.createElement('td');
+    tdCodigo.textContent = u.codigo;
+    tdCodigo.style.fontSize = "12px";
+    tdCodigo.style.color = "#00eaff";
+    
+    const tdRegistrado = document.createElement('td');
+    tdRegistrado.textContent = u.registrado;
+    tdRegistrado.style.fontSize = "11px";
+    tdRegistrado.style.color = "#aaa";
+    
+    const tdUltimoAcceso = document.createElement('td');
+    tdUltimoAcceso.textContent = u.ultimoAcceso;
+    tdUltimoAcceso.style.fontSize = "11px";
+    tdUltimoAcceso.style.color = "#aaa";
+    
+    const tdAction = document.createElement('td');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = '🗑️ Eliminar';
+    btn.style.background = '#ff4d4d';
+    btn.style.width = 'auto';
+    btn.style.padding = '4px 8px';
+    btn.addEventListener('click', function(){ eliminarEmail(u.email); });
+    tdAction.appendChild(btn);
+    
+    tr.appendChild(tdEmail);
+    tr.appendChild(tdCodigo);
+    tr.appendChild(tdRegistrado);
+    tr.appendChild(tdUltimoAcceso);
+    tr.appendChild(tdAction);
+    tbody.appendChild(tr);
+  });
+}
+
+// ✅ NUEVA FUNCIÓN: Exportar emails a CSV
+function exportEmailsCSV(){
+  if(!usuarios_emails || !usuarios_emails.length) return showMessage('No hay emails para exportar.');
+  const rows = [['email','codigo','registrado','ultimoAcceso'], ...usuarios_emails.map(u=>[u.email, u.codigo, u.registrado, u.ultimoAcceso])];
+  const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(',')).join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'usuarios_emails.csv';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  showMessage('Exportado usuarios_emails.csv');
+}
+
+// ✅ NUEVA FUNCIÓN: Copiar emails al portapapeles
+function copyEmailsClipboard(){
+  if(!usuarios_emails || !usuarios_emails.length) return showMessage('No hay emails para copiar.');
+  const text = usuarios_emails.map(u => u.email).join('\n');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(()=> showMessage('Emails copiados al portapapeles'))
+      .catch(()=> fallbackCopyEmails(text));
+  } else {
+    fallbackCopyEmails(text);
+  }
+
+  function fallbackCopyEmails(t){
+    const ta = document.createElement('textarea');
+    ta.value = t;
+    ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand('copy'); showMessage('Emails copiados al portapapeles'); }
+    catch(e){ showMessage('No se pudo copiar automáticamente.'); }
+    ta.remove();
+  }
+}
+
+// ✅ NUEVA FUNCIÓN: Eliminar email individual
+function eliminarEmail(email){
+  if(!confirm(`¿Eliminar ${email}?`)) return;
+  usuarios_emails = usuarios_emails.filter(u => u.email !== email);
+  localStorage.setItem("usuarios_emails", JSON.stringify(usuarios_emails));
+  renderTablaEmails();
+  showMessage(`Email ${email} eliminado`);
+}
+
+// ✅ NUEVA FUNCIÓN: Limpiar todos los emails
+function limpiarEmails(){
+  if(!confirm('⚠️ ¿Estás seguro? Esto eliminará TODOS los emails registrados.')) return;
+  usuarios_emails = [];
+  localStorage.setItem("usuarios_emails", JSON.stringify(usuarios_emails));
+  renderTablaEmails();
+  showMessage('Todos los emails han sido eliminados');
+}
+
+// ✅ NUEVA FUNCIÓN: Consultar código por email (en login)
+function consultarCodigoEmail(){
+  const emailConsulta = document.getElementById("emailConsulta").value.trim().toLowerCase();
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  
+  if(!emailConsulta) return showMessage('Por favor ingresa tu email');
+  if(!emailPattern.test(emailConsulta)) return showMessage('Email inválido');
+  
+  // Buscar código en la lista
+  const codigoEncontrado = codigos.find(c => c.email && c.email.toLowerCase() === emailConsulta && c.activo);
+  
+  const resultado = document.getElementById("resultadoConsulta");
+  const textoResultado = document.getElementById("textoResultado");
+  const inputCodigoEncontrado = document.getElementById("inputCodigoEncontrado");
+  
+  if(codigoEncontrado){
+    textoResultado.textContent = `✅ ¡ENCONTRADO! Tu código está listo`;
+    inputCodigoEncontrado.value = codigoEncontrado.code;
+    resultado.classList.remove("hidden");
+    
+    // Guardar consulta
+    guardarConsultayCodigo(emailConsulta, codigoEncontrado.code);
+    showMessage('✅ Código encontrado. Cópialo y usa para acceder.');
+  } else {
+    textoResultado.textContent = `❌ No encontramos código para este email`;
+    resultado.classList.add("hidden");
+    showMessage('❌ Tu código aún no está disponible. Verifica que pagaste o intenta más tarde.');
+  }
+}
+
+// ✅ NUEVA FUNCIÓN: Copiar código encontrado
+function copiarCodigoEncontrado(){
+  const input = document.getElementById("inputCodigoEncontrado");
+  const codigo = input.value;
+  
+  if(!codigo) return showMessage('No hay código para copiar');
+  
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(codigo).then(()=> showMessage('✅ Código copiado al portapapeles'))
+      .catch(()=> fallbackCopyCode(codigo));
+  } else {
+    fallbackCopyCode(codigo);
+  }
+  
+  function fallbackCopyCode(c){
+    const ta = document.createElement('textarea');
+    ta.value = c;
+    ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand('copy'); showMessage('✅ Código copiado al portapapeles'); }
+    catch(e){ showMessage('No se pudo copiar automáticamente.'); }
+    ta.remove();
+  }
+}
+
+// ✅ NUEVA FUNCIÓN: Guardar consulta de código
+function guardarConsultayCodigo(email, codigo){
+  const timestamp = new Date().toLocaleString();
+  const yaExiste = consultas_codigo.find(c => c.email === email);
+  
+  if(yaExiste){
+    yaExiste.ultimaConsulta = timestamp;
+    yaExiste.usado = false; // Marca como no usado aún
+  } else {
+    consultas_codigo.push({
+      email: email,
+      codigo: codigo,
+      primeraConsulta: timestamp,
+      ultimaConsulta: timestamp,
+      usado: false
+    });
+  }
+  
+  localStorage.setItem("consultas_codigo", JSON.stringify(consultas_codigo));
+  console.log(`[✓] Consulta guardada: ${email} consultó código ${codigo}`);
+}
+
+// ✅ NUEVA FUNCIÓN: Renderizar tabla de consultas en admin
+function renderTablaConsultas(){
+  const tbody = document.querySelector("#tablaConsultas tbody");
+  tbody.innerHTML = "";
+  
+  if(!consultas_codigo || consultas_codigo.length === 0){
+    const tr = document.createElement("tr");
+    const td = document.createElement('td');
+    td.colSpan = 5;
+    td.textContent = "No hay consultas pendientes";
+    td.style.textAlign = "center";
+    td.style.color = "#aaa";
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+    return;
+  }
+  
+  consultas_codigo.forEach(c => {
+    const tr = document.createElement("tr");
+    
+    const tdEmail = document.createElement('td');
+    tdEmail.textContent = c.email;
+    tdEmail.style.fontWeight = "bold";
+    
+    const tdCodigo = document.createElement('td');
+    tdCodigo.textContent = c.codigo;
+    tdCodigo.style.fontSize = "12px";
+    tdCodigo.style.color = "#00eaff";
+    tdCodigo.style.fontFamily = "monospace";
+    
+    const tdConsulta = document.createElement('td');
+    tdConsulta.textContent = c.ultimaConsulta;
+    tdConsulta.style.fontSize = "11px";
+    tdConsulta.style.color = "#aaa";
+    
+    const tdEstado = document.createElement('td');
+    tdEstado.textContent = c.usado ? '✅ Usado' : '⏳ Pendiente';
+    tdEstado.style.color = c.usado ? '#33ff00' : '#ffcc00';
+    tdEstado.style.fontWeight = 'bold';
+    
+    const tdAction = document.createElement('td');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = c.usado ? '✅ Usado' : '📱 Notificar';
+    btn.style.background = c.usado ? '#33ff00' : '#ffcc00';
+    btn.style.color = '#000';
+    btn.style.width = 'auto';
+    btn.style.padding = '4px 8px';
+    btn.style.fontWeight = 'bold';
+    
+    if(!c.usado){
+      btn.addEventListener('click', function(){ 
+        notificarClienteCopiable(c.email, c.codigo);
+      });
+    } else {
+      btn.disabled = true;
+      btn.style.cursor = 'default';
+      btn.onclick = null;
+    }
+    
+    tdAction.appendChild(btn);
+    
+    tr.appendChild(tdEmail);
+    tr.appendChild(tdCodigo);
+    tr.appendChild(tdConsulta);
+    tr.appendChild(tdEstado);
+    tr.appendChild(tdAction);
+    tbody.appendChild(tr);
+  });
+}
+
+// ✅ NUEVA FUNCIÓN: Panel copy-paste para notificar al cliente
+function notificarClienteCopiable(email, codigo){
+  const mensajeEmail = `Hola! Tu código de acceso a FANTASY 5 Premium Pro es: ${codigo}
+
+Cópialo exactamente y pégalo en tu correo electrónico dirigido al cliente.
+
+¡Bienvenido! 🎉`;
+
+  const confirmMsg = `Mensaje a copiar para ${email}:\n\n${mensajeEmail}\n\n¿Copiar al portapapeles?`;
+  if(!confirm(confirmMsg)) return;
+  
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(mensajeEmail).then(()=> {
+      showMessage(`✅ Mensaje copiado. Pégalo en el email para ${email}`);
+      marcarConsultaComoUsada(email);
+    }).catch(()=> fallbackNotify(mensajeEmail, email));
+  } else {
+    fallbackNotify(mensajeEmail, email);
+  }
+  
+  function fallbackNotify(msg, em){
+    const ta = document.createElement('textarea');
+    ta.value = msg;
+    ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try{ 
+      document.execCommand('copy'); 
+      showMessage(`✅ Mensaje copiado. Pégalo en WhatsApp/Email a ${em}`);
+      marcarConsultaComoUsada(em);
+    }
+    catch(e){ showMessage('No se pudo copiar automáticamente.'); }
+    ta.remove();
+  }
+}
+
+// ✅ NUEVA FUNCIÓN: Marcar consulta como usada
+function marcarConsultaComoUsada(email){
+  const consulta = consultas_codigo.find(c => c.email === email);
+  if(consulta){
+    consulta.usado = true;
+    localStorage.setItem("consultas_codigo", JSON.stringify(consultas_codigo));
+    renderTablaConsultas();
+  }
+}
+</script>
+</body>
+</html>
